@@ -117,13 +117,17 @@ extension Button: TypeSafeView {
 
         // Buttons should always be set to label size + padding.
         // The backend representation of a button is expected not to have a minSize.
-        let size = SIMD2(
-            Int(childResult.size.width) + buttonPadding.x,
-            Int(childResult.size.height) + buttonPadding.y
+        //
+        // The label's size can be infinite here, because stacks propose an infinite
+        // size when working out how flexible their children are. That's why the size
+        // mustn't get converted to integers before `commit`.
+        let size = ViewSize(
+            childResult.size.width + Double(buttonPadding.x),
+            childResult.size.height + Double(buttonPadding.y)
         )
 
         return ViewLayoutResult
-            .leafView(size: ViewSize(size))
+            .leafView(size: size)
             .with(\.isNeverFocusable, false)
     }
 
